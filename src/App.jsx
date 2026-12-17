@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useState } from 'react'
 import Home from './pages/Home'
 import Footer from './components/Footer'
 import { homePath, navigateTo, organPath, parseOrganRoute } from './lib/organRoute'
+import { mentalHealthPath, parseMentalHealthRoute } from './lib/mentalHealthRoute'
 
 // Only the home page loads up front. Other pages load when first opened, keeping the main bundle small.
 const CountryComparison = lazy(() => import('./pages/CountryComparison'))
@@ -15,6 +16,8 @@ const KidneyHub = lazy(() => import('./pages/KidneyHub'))
 const KidneyContent = lazy(() => import('./pages/KidneyContent'))
 const OrganPage = lazy(() => import('./pages/OrganPage'))
 const AilmentPage = lazy(() => import('./pages/AilmentPage'))
+const MentalHealthHub = lazy(() => import('./pages/MentalHealthHub'))
+const MentalHealthContent = lazy(() => import('./pages/MentalHealthContent'))
 
 function pageForRoute(route) {
   if (!route) return 'home'
@@ -25,9 +28,20 @@ function isOrganPage(page) {
   return page === 'organ-detail' || page === 'ailment-detail'
 }
 
+function mentalPageForRoute(route) {
+  return route.pageId ? 'mental-health-content' : 'mental-health-hub'
+}
+
+function isMentalHealthPage(page) {
+  return page === 'mental-health-hub' || page === 'mental-health-content'
+}
+
 export default function App() {
   const [initialRoute] = useState(() => parseOrganRoute())
-  const [currentPage, setCurrentPage] = useState(() => pageForRoute(initialRoute))
+  const [initialMentalRoute] = useState(() => parseMentalHealthRoute())
+  const [currentPage, setCurrentPage] = useState(() =>
+    initialMentalRoute ? mentalPageForRoute(initialMentalRoute) : pageForRoute(initialRoute)
+  )
   const [selectedOrganId, setSelectedOrganId] = useState(initialRoute?.organId ?? null)
   const [selectedAilmentId, setSelectedAilmentId] = useState(initialRoute?.ailmentId ?? null)
   const [selectedQuestion, setSelectedQuestion] = useState(null)
@@ -35,6 +49,7 @@ export default function App() {
   const [selectedCancerSection, setSelectedCancerSection] = useState(null)
   const [selectedHeartSection, setSelectedHeartSection] = useState(null)
   const [selectedKidneySection, setSelectedKidneySection] = useState(null)
+  const [selectedMentalSection, setSelectedMentalSection] = useState(initialMentalRoute?.pageId ?? null)
 
   const handleQuestionClick = (questionId) => {
     setSelectedQuestion(questionId)
@@ -64,13 +79,19 @@ export default function App() {
   // Organ and ailment pages have their own URLs. The browser's back and forward buttons follow them.
   useEffect(() => {
     const onPopState = () => {
+      const mentalRoute = parseMentalHealthRoute()
+      if (mentalRoute) {
+        setSelectedMentalSection(mentalRoute.pageId)
+        setCurrentPage(mentalPageForRoute(mentalRoute))
+        return
+      }
       const route = parseOrganRoute()
       if (route) {
         setSelectedOrganId(route.organId)
         setSelectedAilmentId(route.ailmentId)
         setCurrentPage(pageForRoute(route))
       } else {
-        setCurrentPage((page) => (isOrganPage(page) ? 'home' : page))
+        setCurrentPage((page) => (isOrganPage(page) || isMentalHealthPage(page) ? 'home' : page))
       }
     }
     window.addEventListener('popstate', onPopState)
@@ -86,14 +107,29 @@ export default function App() {
     setCurrentPage(hub === 'heart' ? 'heart-hub' : 'kidney-hub')
   }
 
+  const handleMentalHealthClick = () => {
+    navigateTo(mentalHealthPath())
+  }
+
+  const handleMentalSectionClick = (sectionId) => {
+    navigateTo(mentalHealthPath(sectionId))
+    window.scrollTo(0, 0)
+  }
+
+  const handleBackToMentalHub = () => {
+    navigateTo(mentalHealthPath())
+    window.scrollTo(0, 0)
+  }
+
   const handleBackToHome = () => {
-    if (parseOrganRoute()) navigateTo(homePath)
+    if (parseOrganRoute() || parseMentalHealthRoute()) navigateTo(homePath)
     setCurrentPage('home')
     setSelectedQuestion(null)
     setSelectedCountry(null)
     setSelectedCancerSection(null)
     setSelectedHeartSection(null)
     setSelectedKidneySection(null)
+    setSelectedMentalSection(null)
   }
 
   const handleBackToComparison = () => {
@@ -126,6 +162,8 @@ export default function App() {
           onCancerClick={() => setCurrentPage('cancer-hub')}
           onHeartClick={() => setCurrentPage('heart-hub')}
           onKidneyClick={() => setCurrentPage('kidney-hub')}
+          onMentalHealthClick={handleMentalHealthClick}
+          onMentalSectionClick={handleMentalSectionClick}
         />
       )}
       {currentPage === 'organ-detail' && (
@@ -137,6 +175,19 @@ export default function App() {
       )}
       {currentPage === 'ailment-detail' && (
         <AilmentPage organId={selectedOrganId} ailmentId={selectedAilmentId} />
+      )}
+      {currentPage === 'mental-health-hub' && (
+        <MentalHealthHub
+          onSectionClick={handleMentalSectionClick}
+          onBack={handleBackToHome}
+        />
+      )}
+      {currentPage === 'mental-health-content' && (
+        <MentalHealthContent
+          sectionId={selectedMentalSection}
+          onBack={handleBackToMentalHub}
+          onSectionClick={handleMentalSectionClick}
+        />
       )}
       {currentPage === 'country-comparison' && (
         <CountryComparison
