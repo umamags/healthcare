@@ -1,5 +1,5 @@
 {
-  "blogDataDir": "$HOME/public_html/data/healthcare",
+  "blogDataDir": "../../data/healthcare",
   "folders": ["draft", "published"],
   "datesToShow": 10
 }
