@@ -1,22 +1,6 @@
 # Deployment Guide
 
-This project has automated deployment workflows for GitHub Pages and ai-lab.in.
-
-## GitHub Pages Deployment
-
-**URL:** https://umamags.github.io/healthcare
-
-The GitHub Pages workflow automatically deploys the app when you push to `main` or `master` branch.
-
-### Setup
-
-No additional configuration needed! The workflow uses GitHub's native Pages deployment.
-
-### How it works
-
-1. Pushes to `main`/`master` trigger the build
-2. App builds with `npm run build`
-3. Output from `dist/` is deployed to GitHub Pages
+This project has an automated deployment workflow for ai-lab.in.
 
 ---
 
@@ -63,7 +47,7 @@ Paste the entire contents into the `SSH_PRIVATE_KEY` secret.
 
 ## Build Command
 
-Both deployments use:
+The deployment uses:
 
 ```bash
 npm run build
@@ -90,9 +74,8 @@ The built app will be in `dist/` and accessible at http://localhost:4173/healthc
 
 ## Context Root
 
-Both deployments serve the app with context root `/healthcare/`:
+The app is served with context root `/healthcare/`:
 
-- GitHub Pages: https://umamags.github.io/healthcare/
 - ai-lab.in: https://ai-lab.in/healthcare/
 
 This is configured in `vite.config.js` with `base: '/healthcare/'`

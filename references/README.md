@@ -81,10 +81,9 @@ Output in `dist/` directory.
 
 ## Deployment
 
-See [DEPLOYMENT.md](DEPLOYMENT.md) for GitHub Pages and ai-lab.in setup.
+See [DEPLOYMENT.md](DEPLOYMENT.md) for ai-lab.in setup.
 
-Default paths:
-- GitHub Pages: https://umamags.github.io/healthcare/
+Default path:
 - ai-lab.in: https://ai-lab.in/healthcare/
 
 ## Future Enhancements

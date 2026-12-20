@@ -37,6 +37,8 @@ jobs:
         with:
           name: dist
           path: ./dist
+          # Without this, upload-artifact drops dotfiles such as .htaccess
+          include-hidden-files: true
 
   deploy:
     if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
@@ -66,7 +68,36 @@ jobs:
           # ./dist/. (not ./dist/*) so the .htaccess rewrite rules are copied too
           scp -r -P ${{ secrets.SSH_PORT }} ./dist/. ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}:/home/fbmerf3ynq50/public_html/healthcare/
 
+      # Writes the .htaccess files on the server, as the temples workflow does, so they are present even if an artifact drops dotfiles
+      - name: Create .htaccess files on server
+        run: |
+          ssh -p ${{ secrets.SSH_PORT }} ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }} << 'HTACCESS'
+          cat > /home/fbmerf3ynq50/public_html/healthcare/.htaccess << 'EOF'
+          # Apache (ai-lab.in): send unknown paths such as /healthcare/organ/liver to the app
+          <IfModule mod_rewrite.c>
+            RewriteEngine On
+            RewriteBase /healthcare/
+            RewriteRule ^index\.html$ - [L]
+            RewriteCond %{REQUEST_FILENAME} !-f
+            RewriteCond %{REQUEST_FILENAME} !-d
+            RewriteRule . index.html [L]
+          </IfModule>
+          EOF
+          cat > /home/fbmerf3ynq50/public_html/healthcare/backend/.htaccess << 'EOF'
+          # Apache (ai-lab.in): no directory listings, and the config file is never served directly
+          Options -Indexes
+
+          <Files "config.json">
+            Require all denied
+          </Files>
+          EOF
+          cat > /home/fbmerf3ynq50/public_html/healthcare/backend/lib/.htaccess << 'EOF'
+          # Helper code is loaded by the API files only, never requested directly
+          Require all denied
+          EOF
+          HTACCESS
+
       - name: Verify deployment
         run: |
           ssh -p ${{ secrets.SSH_PORT }} ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }} \
-            "ls -la /home/fbmerf3ynq50/public_html/healthcare/ /home/fbmerf3ynq50/public_html/healthcare/backend | head -40"
+            "ls -la /home/fbmerf3ynq50/public_html/healthcare/ /home/fbmerf3ynq50/public_html/healthcare/backend /home/fbmerf3ynq50/public_html/healthcare/backend/lib | head -60"

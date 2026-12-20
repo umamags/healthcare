@@ -49,7 +49,7 @@ function load_config(): array
 // Expands $HOME and a leading ~ in the configured data folder path.
 function data_root(array $config): string
 {
-    $home = getenv('HOME') ?: '';
+    $home = (string) (getenv('HOME') ?: ($_SERVER['HOME'] ?? ''));
     $dir = str_replace('$HOME', $home, (string) $config['blogDataDir']);
     if (str_starts_with($dir, '~/')) {
         $dir = $home . substr($dir, 1);
