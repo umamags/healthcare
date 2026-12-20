@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { questions } from '../data/questions'
 import AnatomySkeletons from '../components/AnatomySkeletons'
 import OrganLinks from '../components/OrganLinks'
+import BlogNews from '../components/BlogNews'
 // Framing-page cards are listed here directly so the mental-health data file
 // (28 pages) only loads when the section is opened, not on the home page.
 const MENTAL_FRAMING_PAGES = [
@@ -34,7 +35,8 @@ const MENTAL_FRAMING_PAGES = [
 const TABS = [
   { id: 'physical', label: 'Physical Health' },
   { id: 'mental', label: 'Mental Health' },
-  { id: 'healthcare', label: 'Healthcare' },
+  { id: 'healthcare', label: 'Healthcare Basics' },
+  { id: 'ai-news', label: 'AI news in Healthcare' },
 ]
 
 export default function Home({ onOrganClick, onQuestionClick, onComparisonClick, onCancerClick, onHeartClick, onKidneyClick, onMentalHealthClick, onMentalSectionClick }) {
@@ -342,6 +344,13 @@ export default function Home({ onOrganClick, onQuestionClick, onComparisonClick,
 
             {/* Cost Calculator */}
             <CostCalculator />
+          </div>
+        )}
+
+        {/* AI News Tab */}
+        {activeTab === 'ai-news' && (
+          <div role="tabpanel" className="mb-16">
+            <BlogNews />
           </div>
         )}
 

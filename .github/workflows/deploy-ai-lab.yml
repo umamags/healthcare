@@ -26,6 +26,12 @@ jobs:
       - name: Build application
         run: npm run build
 
+      # The PHP backend is copied into the build output so the SCP step below deploys it too
+      - name: Add PHP backend to build output
+        run: |
+          mkdir -p dist/backend
+          cp -R backend/. dist/backend/
+
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
@@ -63,4 +69,4 @@ jobs:
       - name: Verify deployment
         run: |
           ssh -p ${{ secrets.SSH_PORT }} ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }} \
-            "ls -la /home/fbmerf3ynq50/public_html/healthcare/ | head -20"
+            "ls -la /home/fbmerf3ynq50/public_html/healthcare/ /home/fbmerf3ynq50/public_html/healthcare/backend | head -40"

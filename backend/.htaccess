@@ -1,0 +1,6 @@
+# Apache (ai-lab.in): no directory listings, and the config file is never served directly
+Options -Indexes
+
+<Files "config.json">
+  Require all denied
+</Files>
