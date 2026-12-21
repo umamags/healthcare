@@ -1,5 +1,5 @@
 {
-  "blogDataDir": "../../data/healthcare",
+  "blogDataDir": "../../../data/healthcare",
   "folders": ["draft", "published"],
   "datesToShow": 10
 }
